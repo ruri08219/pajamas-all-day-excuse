@@ -22,13 +22,23 @@ ENTRY = (
 )
 
 
+def validate(entry: str) -> str:
+    """Enforce the gate: one UTF-8 line, 1-200 chars, not only whitespace."""
+    if not 1 <= len(entry) <= 200:
+        raise ValueError(f"entry length {len(entry)} outside 1..200")
+    if not entry.strip():
+        raise ValueError("entry is only whitespace")
+    if "\n" in entry or "\r" in entry:
+        raise ValueError("entry must be exactly one line")
+    entry.encode("utf-8")  # raises if not encodable
+    return entry
+
+
 def main() -> None:
-    assert 1 <= len(ENTRY) <= 200, len(ENTRY)
-    assert ENTRY.strip()
-    assert "\n" not in ENTRY
+    entry = validate(ENTRY)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+        f.write(entry)
 
 
 if __name__ == "__main__":
